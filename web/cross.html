@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Verify applicants · KK Document Workbench</title>
+  <link rel="stylesheet" href="/cross.css">
+  <script src="/cross.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to application review</a>
+  <header>
+    <div class="frame nav">
+      <a class="brand" href="/"><strong>KK</strong> Workbench</a>
+      <nav aria-label="Workspace">
+        <a href="/cross" aria-current="page">Three sources</a>
+        <a href="/matching">KK matching</a>
+        <a href="/matching/replay">Results</a>
+      </nav>
+      <span class="stage">Practice</span>
+    </div>
+  </header>
+  <main id="main" class="frame" tabindex="-1">
+    <div id="heading" class="heading">
+      <div>
+        <h1>Verify applicants</h1>
+        <p id="batch-line">Sample identity cards, family cards and applications</p>
+      </div>
+      <button id="reload" class="light">Reload</button>
+    </div>
+    <p id="notice" role="status" tabindex="-1">Loading saved results…</p>
+    <p id="announce" class="sr" role="status"></p>
+    <div id="save-state" hidden tabindex="-1">
+      <p role="status" id="result-message"></p>
+      <button type="button" class="light" id="check-save" hidden>Check save status</button>
+    </div>
+    <section class="panel intro" hidden id="start">
+      <h2>Check one applicant across three sources</h2>
+      <p>Start a batch of fictional applications. For each applicant, the workbench finds the household member and flags details that need a second look.</p>
+      <ol>
+        <li><b>Identity card (KTP)</b><span>Name, national ID (NIK) and birth date</span></li>
+        <li><b>Family card (KK)</b><span id="sample-count">Household members and relationships</span></li>
+        <li><b>Application</b><span>Five fields to compare with the KK</span></li>
+      </ol>
+      <button id="process">Process sample applications</button>
+    </section>
+    <div id="workspace" hidden>
+      <div class="totals" id="totals" aria-label="Batch summary"></div>
+      <div class="layout">
+        <aside class="panel">
+          <div class="aside-head">
+            <h2>Applications</h2>
+            <label for="filter" class="sr">Filter by status</label>
+            <select id="filter">
+              <option value="">All statuses</option>
+              <option value="review">Needs review</option>
+              <option value="corrected">Corrected</option>
+              <option value="ready">Auto-matched</option>
+              <option value="followup">Follow-up</option>
+            </select>
+          </div>
+          <label for="jump" class="sr">Choose an application</label>
+          <select id="jump"></select>
+          <div id="items"></div>
+          <p id="no-cases" class="empty" role="status" hidden></p>
+        </aside>
+        <article class="panel" id="record" aria-labelledby="person">
+          <div class="detail-head">
+            <div>
+              <small id="ref"></small>
+              <h2 id="person"></h2>
+              <p id="member"></p>
+            </div>
+            <strong class="tag" id="status"></strong>
+          </div>
+          <div id="history" hidden>
+            <div role="group" aria-label="Application version">
+              <button type="button" id="original">Before review</button>
+              <button type="button" id="latest">Saved result</button>
+            </div>
+            <small id="version-label"></small>
+          </div>
+          <div id="checks"></div>
+          <p id="reason"></p>
+          <table>
+            <caption class="sr">Applicant details across all three sources</caption>
+            <thead><tr><th>Field</th><th>Sample KTP</th><th>KK</th><th>Application</th></tr></thead>
+            <tbody id="values"></tbody>
+          </table>
+          <div class="links" id="links">
+            <button class="link" id="show-card">View sample KTP</button>
+            <button class="link" id="open-case">Open in new tab</button>
+            <span id="blocked"></span>
+          </div>
+          <form id="review" hidden>
+            <fieldset aria-describedby="reason preview">
+              <legend>Review decision</legend>
+              <div id="choices"></div>
+            </fieldset>
+            <p id="preview" role="status"></p>
+            <button type="submit" id="save" disabled>Choose an action</button>
+          </form>
+          <section id="receipt" tabindex="-1" hidden>
+            <h3>Saved decision</h3>
+            <p id="event"></p>
+            <small id="stamp"></small>
+          </section>
+          <details id="handoff" hidden>
+            <summary>View fields ready for the application</summary>
+            <dl id="prefill"></dl>
+          </details>
+        </article>
+      </div>
+      <p class="explain">Practice uses fictional records. A match applies only to the selected applicant. Other household members may still need review. No credit decision or message is sent.</p>
+    </div>
+  </main>
+  <dialog id="card" aria-labelledby="card-title">
+    <div class="detail-head">
+      <h2 id="card-title">Sample identity card</h2>
+      <button class="light" id="close">Close</button>
+    </div>
+    <img id="slip" alt="Fictional identity card with the applicant’s name, NIK and date of birth">
+  </dialog>
+</body>
+</html>

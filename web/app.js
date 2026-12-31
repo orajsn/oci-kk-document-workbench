@@ -920,6 +920,7 @@
     if (config.local_only !== true && !cloud) throw new ApiError("This service environment is unsupported.");
     if (cloud && (config.data_region !== "ap-batam-1" || !Array.isArray(config.inference_regions) || !config.inference_regions.length || !config.inference_regions.every((region) => typeof region === "string" && /^[a-z0-9-]+$/.test(region)) || config.live_oci_enabled !== true || config.modes.length !== 1 || config.modes[0].id !== "oci" || config.capabilities?.manual_retry !== false)) throw new ApiError("Cloud configuration is incomplete. Contact the application operator.");
     state.config = config;
+    visible("applicant-nav", config.local_only === true);
     $("nik-review-nav").hidden = config.runtime !== "private_cloud";
     state.cloudDisclosure = "";
     state.currentModelLabel = typeof config.model_display_name === "string" && config.model_display_name.trim() ? config.model_display_name.trim().slice(0, 120) : "OCI Generative AI";

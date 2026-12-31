@@ -1,4 +1,20 @@
-# Verify a Workbench deployment
+# Verify a Workbench handover
+
+Record the commit from `git rev-parse HEAD`, the Python version and the data directory. Start with the [installation guide](INSTALLATION.md) and run the checks below using fictional inputs.
+
+| Check | Expected outcome |
+| --- | --- |
+| Compare a KTP, KK and application | KK-05 opens on the correct member. The application date differs. Only the application value changes after the reviewer saves. |
+| Reopen a correction | Before review shows the original value. Saved result shows version 2 after a new tab and a restart. |
+| Hold an unsafe match | KK-11 remains on hold even though the application agrees with the extracted text. |
+| Keep household members separate | In APP-002, fixing just one of the swapped NIKs leaves the application on hold. |
+| Recover a lost response | The browser reads the receipt without posting again. Another request with the same correction is shown separately. |
+
+Use the [three-source comparison](../kkpilot/three_sources.py) for field rules, [member matching](../kkpilot/application_matching.py) for row ownership, [the local store](../kkpilot/applicant_store.py) for versioning and [the Oracle adapter](../kkpilot/cloud/applicants.py) for scoped writes. The [practice generator](../kkpilot/applicant_samples.py) creates the fictional cases. It is separate from the matcher.
+
+A practice result demonstrates workflow behavior. Evaluate document accuracy with a separate, independently verified dataset before changing acceptance thresholds. Keep source images, review history, infrastructure identifiers and credentials in the receiving team's controlled environment.
+
+## Verify an OCI deployment
 
 A handover is complete when an operator can open a saved household, find the right member, record a decision against the print and retrieve both the original reading and that decision. The [local exercise](DAY-ONE.md) covers the first steps with two fictional images. Use this guide to verify an installation in the receiving team's OCI tenancy.
 

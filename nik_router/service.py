@@ -15,7 +15,7 @@ from PIL import Image,ImageDraw,ImageOps
 from kkpilot.adapters import oci_gemini as gem
 from kkpilot.cloud.clients import database_factory
 from kkpilot.cloud.config import load_config,validate_config
-from routing import classify
+from routing import classify, reread_clears
 from reread import CropReader
 from locator import find_rows
 import legacy_print
@@ -84,6 +84,9 @@ def tiles(im,profile,n):
 
 def reasons(flags,state,same,uncertain):
     orig=flags['reasons'];messages=[]
+    if 'legacy_print_check' in orig:messages.append('Check all 13 printed digits. Keep any leading zeros.')
+    if 'row_identity_conflict' in orig:messages.append('The name and NIK appear on different rows. Check the printed row number.')
+    if 'no_unique_row_anchor' in orig:messages.append('The NIK cannot be tied to one member. Compare the full row.')
     if 'invalid_format' in orig:messages.append('The saved number does not match the 16-digit format. Check the format printed on the card.')
     if 'duplicate' in orig:messages.append('The same number appears on several members.')
     if 'birth_conflict' in orig:messages.append('The NIK date or sex code differs from the member data.')
@@ -127,13 +130,13 @@ def process(connect,reader,profiles,cfg,job,version,digest,payload):
             value,uncertain,state,seconds=reader.read(job,version,n,tile,digest) if geometry or n in generic else ('',True,'unlocated',0)
             same=sequence(original) is not None and sequence(original)==sequence(value)
             legacy_confirmed=legacy_print.confirmed(eligible,f['reasons'],original,value,state,uncertain)
-            clear=legacy_confirmed or (state=='returned' and same and not uncertain and not f['structural'])
+            clear=reread_clears(f,same=same,state=state,uncertain=uncertain,legacy_confirmed=legacy_confirmed)
             audit.append(dict(row=n,clear=clear,read_state=state,uncertain=uncertain,
                               matches_stored=same,structural=f['structural'],seconds=seconds,
                               legacy_print_confirmed=legacy_confirmed,
                               locator='verified_profile' if geometry else 'ocr_row' if n in generic else 'unlocated'))
             if clear:continue
-            legacy='invalid_format' in f['reasons']
+            legacy='legacy_print_check' in f['reasons']
             topic=('Row location uncertain' if state=='unlocated' else 'NIK format' if legacy else 'Conflicting data' if f['structural']
                    else 'Readings differ' if not same else 'Unclear digit')
             held.append(dict(k=sha(f'auto-nik-v1:{job}:{version}:{n}'.encode())[:24],jid=job,ver=version,

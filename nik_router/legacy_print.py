@@ -21,6 +21,6 @@ def eligible_numbers(payload):
 
 def confirmed(eligible, reasons, stored, reading, state, uncertain):
     digits = printed_digits(stored)
-    return (state == 'returned' and uncertain is False and 'invalid_format' in reasons
-            and not {'birth_conflict', 'duplicate'}.intersection(reasons)
+    return (state == 'returned' and uncertain is False and bool({'invalid_format', 'legacy_print_check'}.intersection(reasons))
+            and not {'birth_conflict', 'duplicate', 'row_identity_conflict', 'model_missing_or_disagrees'}.intersection(reasons)
             and digits in eligible and printed_digits(reading) == digits)

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Match a family card · KK Document Workbench</title>
+  <link rel="stylesheet" href="/matching.css">
+  <script src="/matching.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to application review</a>
+  <header class="masthead">
+    <div class="shell mast-content">
+      <a class="brand" href="/">KK <span>Workbench</span></a>
+      <nav aria-label="Workspace">
+        <a href="/cross">Three sources</a>
+        <a href="/matching" aria-current="page">KK matching</a>
+        <a href="/matching/replay">Results</a>
+      </nav>
+      <span class="environment">Practice</span>
+    </div>
+  </header>
+  <main id="workspace" class="shell">
+    <div class="headline">
+      <div>
+        <h1>Match a family card</h1>
+        <p>Compare a fictional application with its family card. Check flagged NIKs against the printed row before saving.</p>
+      </div>
+      <div class="buttons"><button id="matching-start" class="primary" disabled>Start practice</button></div>
+    </div>
+    <div id="global-notice" role="status" class="notice" hidden></div>
+    <div id="load-recovery" hidden><button id="reload-workspace">Reload</button></div>
+    <div id="loading" role="status">Loading applications…</div>
+    <section id="empty" class="panel" hidden>
+      <h2>Choose a practice application</h2>
+      <p>Choose a sample below, or select Start practice to process all samples. The examples use prerecorded readings.</p>
+      <div id="sample-list"></div>
+    </section>
+    <div id="saved" hidden>
+      <div id="counters" aria-label="Results summary"></div>
+      <div class="columns">
+        <aside>
+          <details id="queue" class="panel" open>
+            <summary id="queue-heading">Applications</summary>
+            <div class="queue-tools">
+              <label class="sr-only" for="status-filter">Filter by status</label>
+              <select id="status-filter"><option value="">All statuses</option></select>
+              <button id="refresh" aria-label="Refresh list" title="Refresh list">Refresh</button>
+            </div>
+            <div id="application-list"></div>
+          </details>
+        </aside>
+        <section id="match-detail" aria-label="Match results">
+          <div id="detail-progress" role="status" hidden></div>
+          <div id="record" hidden>
+            <section class="panel summary">
+              <div class="record-head">
+                <div>
+                  <p id="application-ref" class="overline"></p>
+                  <h2 id="applicant" tabindex="-1"></h2>
+                  <p id="member-line"></p>
+                </div>
+                <span id="match-status" class="tag"></span>
+              </div>
+              <dl id="source-checks" aria-label="Applicant checks">
+                <div><dt>Image evidence</dt><dd id="check-extraction"></dd></div>
+                <div><dt>Application</dt><dd id="check-application"></dd></div>
+                <div><dt>NIK vs birth date</dt><dd id="check-consistency"></dd></div>
+              </dl>
+              <p id="match-reason"></p>
+              <div class="family-state"><span>Household NIKs</span><b id="family-status"></b></div>
+              <table>
+                <caption class="sr-only">Compare application and family card</caption>
+                <thead><tr><th>Field</th><th>Application</th><th>Reviewed KK</th><th>Result</th></tr></thead>
+                <tbody id="field-rows"></tbody>
+              </table>
+              <div class="links">
+                <button id="source-open" class="link">View family card</button>
+                <a id="detail-job" target="_blank" rel="noopener noreferrer">Open in new tab</a>
+                <a id="export-job">Download results</a>
+              </div>
+            </section>
+            <section id="followup" class="panel review" hidden>
+              <h2>Follow-up</h2>
+              <p id="followup-label"></p>
+              <p id="followup-status" role="status"></p>
+              <button id="save-followup" class="primary">Record follow-up</button>
+            </section>
+            <div id="review-notice" role="status" class="notice" hidden></div>
+            <section class="panel review" id="review" hidden>
+              <div class="review-head">
+                <h2 id="review-heading">Review a NIK</h2>
+                <span id="case-count"></span>
+              </div>
+              <div id="case-picker" aria-label="Members to review"></div>
+              <h3 id="case-title"></h3>
+              <p id="case-reason"></p>
+              <div class="proof-header">
+                <h4>Member row on the family card</h4>
+                <div class="zoom-tools" role="group" aria-label="Image zoom">
+                  <button id="zoom-out" aria-label="Zoom out">−</button>
+                  <button id="zoom-reset" title="Reset zoom">1×</button>
+                  <button id="zoom-in" aria-label="Zoom in">+</button>
+                </div>
+              </div>
+              <div id="row-proof" class="photo" tabindex="0" aria-label="Member row. Scroll horizontally to see the full row."></div>
+              <div class="digit-proof">
+                <div><h4>Printed NIK</h4><div id="digit-image" class="photo" tabindex="0" aria-label="NIK close-up"></div></div>
+                <div class="reading"><h4>Original reading</h4><div id="stored-nik" class="digits"></div></div>
+              </div>
+              <p id="proof-warning" role="status"></p>
+              <div id="decision-history" hidden></div>
+              <div id="actions">
+                <button class="primary" id="confirm-nik">Matches image</button>
+                <button id="correct-nik">Correct NIK</button>
+                <button id="unreadable-nik">Unreadable</button>
+              </div>
+              <form id="correction-form" hidden>
+                <label for="corrected-nik">Enter all 16 NIK digits from this row</label>
+                <p id="practice-id-help">Use the sample NIK beginning with 000000. Keep the leading zeros.</p>
+                <input id="corrected-nik" class="digits" type="text" inputmode="numeric" pattern="000000[0-9]{10}" required autocomplete="off" spellcheck="false" aria-describedby="practice-id-help input-note">
+                <span id="input-note" role="status"></span>
+                <div class="buttons">
+                  <button type="submit" class="primary" id="save-correction">Save correction</button>
+                  <button type="button" id="cancel-correction">Cancel</button>
+                </div>
+              </form>
+              <button id="change-decision" hidden>Change decision</button>
+              <button id="recheck-decision" hidden>Check save status</button>
+            </section>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <dialog id="simulation-dialog" aria-labelledby="simulation-title">
+    <form id="simulation-form">
+      <h2 id="simulation-title">Choose sample applications</h2>
+      <p>Each run creates new records for the selected fictional applications. You can reopen earlier decisions in the application list.</p>
+      <label for="sample-ref">Application</label>
+      <select id="sample-ref"></select>
+      <div id="single-upload" hidden>
+        <a id="download-sample" download>Download sample family card</a>
+        <label for="sample-file">Upload the matching sample file (optional)</label>
+        <input id="sample-file" type="file" accept=".svg,image/svg+xml">
+        <p>Leave this empty to use the supplied example. Only the exact downloaded sample is accepted.</p>
+      </div>
+      <p id="submission-status" role="status"></p>
+      <div class="buttons">
+        <button id="submit-simulation" class="primary" type="submit">Process application</button>
+        <button id="cancel-simulation" type="button">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="source-dialog" aria-labelledby="source-title">
+    <div class="record-head">
+      <h2 id="source-title">Family card</h2>
+      <button id="close-source">Close</button>
+    </div>
+    <div id="full-source" class="photo" tabindex="0" aria-label="Full family card"></div>
+  </dialog>
+</body>
+</html>

@@ -6,10 +6,10 @@ You need Python 3.11 or later and a browser. The reader replays fixed OCR and ex
 
 ## Start the local workspace
 
-If you received a portable handover ZIP, extract it and open a terminal in the `portable-edition` directory containing `run_local.py`. For a fresh clone, use the release tag.
+Start with a clean checkout. For the KTP exercise or an Oracle-backed practice server, use the [installation guide](INSTALLATION.md).
 
 ```sh
-git clone --branch v0.4.4 --depth 1 https://github.com/orajsn/oci-kk-document-workbench.git
+git clone --branch main --depth 1 https://github.com/orajsn/oci-kk-document-workbench.git
 cd oci-kk-document-workbench
 ```
 

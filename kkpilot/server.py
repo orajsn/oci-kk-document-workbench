@@ -19,10 +19,19 @@ from .config import Config
 from .repository import DomainError, Repository, STATES
 from .validation import EVIDENCE_STATUSES, HOUSEHOLD_FIELDS, MAX_EXTRACTION_BYTES, MEMBER_FIELDS, ValidationError, inspect_image
 from .worker import WorkerPool
+from .applicant_store import LocalPractice
+from .pair_practice import PairPractice
 
 
 JOB_ROUTE = re.compile(r"/api/jobs/([0-9a-f]{32})(?:/(image|retry|review|export))?")
 STATIC_FILES = {"/": "index.html", "/index.html": "index.html", "/styles.css": "styles.css", "/app.js": "app.js", "/favicon.svg": "favicon.svg"}
+
+
+PRACTICE_FILES = {
+    "/cross": "cross.html", "/cross.css": "cross.css", "/cross.js": "cross.js",
+    "/matching": "matching.html", "/matching.js": "matching.js", "/matching.css": "matching.css",
+    "/matching/replay": "matching-replay.html", "/matching-replay.js": "matching-replay.js",
+}
 
 
 def _unique_object(pairs: list[tuple[str, object]]) -> dict:
@@ -44,7 +53,7 @@ class PilotServer(ThreadingHTTPServer):
     allow_reuse_address = True
     request_queue_size = 32
 
-    def __init__(self, config: Config, *, extractor_factory=None, start_workers: bool = True):
+    def __init__(self, config: Config, *, extractor_factory=None, start_workers: bool = True, applicant_store=None):
         self.config = config
         config.data_dir.mkdir(parents=True, exist_ok=True)
         config.image_dir.mkdir(parents=True, exist_ok=True)
@@ -53,6 +62,8 @@ class PilotServer(ThreadingHTTPServer):
             config.image_dir.chmod(0o700)
         self.repository = Repository(config.database_path)
         self.repository.initialize()
+        self.cross = applicant_store if applicant_store is not None else LocalPractice(config.data_dir)
+        self.pair = PairPractice(config.data_dir)
         self.csrf_token = secrets.token_urlsafe(32)
         self._request_slots = threading.BoundedSemaphore(32)
         self.workers = WorkerPool(self.repository, config, extractor_factory)
@@ -138,7 +149,7 @@ class PilotHandler(BaseHTTPRequestHandler):
         if origin is not None and origin != "http://" + host:
             raise DomainError("INVALID_ORIGIN", "Cross-origin requests are not allowed.", 403)
         public_navigation = (
-            not mutation and self.command == "GET" and urlsplit(self.path).path in ("/", "/index.html")
+            not mutation and self.command == "GET" and urlsplit(self.path).path in ("/", "/index.html", "/cross", "/matching", "/matching/replay")
             and self.headers.get("Sec-Fetch-Mode") == "navigate"
             and self.headers.get("Sec-Fetch-Dest") == "document" and origin is None
         )
@@ -214,6 +225,8 @@ class PilotHandler(BaseHTTPRequestHandler):
 
     def _get(self, path: str, query: dict) -> None:
         config = self.server.config
+        if path.startswith("/api/") and (self.server.cross.get(self, path) or self.server.pair.get(self, path, query)):
+            return
         if path == "/api/health":
             self._json(200, {"status": "ok", "local_only": True, "live_oci_enabled": config.live_oci_enabled, "workers": config.workers, "modes": config.modes()})
         elif path == "/api/config":
@@ -249,8 +262,8 @@ class PilotHandler(BaseHTTPRequestHandler):
                 self.wfile.write(data)
             else:
                 raise DomainError("METHOD_NOT_ALLOWED", "This action requires POST.", 405)
-        elif path in STATIC_FILES:
-            asset = (config.web_dir / STATIC_FILES[path]).resolve()
+        elif path in STATIC_FILES or path in PRACTICE_FILES:
+            asset = (config.web_dir / (PRACTICE_FILES.get(path) or STATIC_FILES[path])).resolve()
             if not asset.is_relative_to(config.web_dir) or not asset.is_file():
                 raise DomainError("NOT_FOUND", "Page was not found.", 404)
             data = asset.read_bytes()
@@ -261,6 +274,8 @@ class PilotHandler(BaseHTTPRequestHandler):
             raise DomainError("NOT_FOUND", "Endpoint was not found.", 404)
 
     def _post(self, path: str) -> None:
+        if self.server.cross.post(self, path) or self.server.pair.post(self, path):
+            return
         if path == "/api/jobs":
             self._upload()
             return

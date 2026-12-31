@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Three-source results · KK Document Workbench</title>
+  <link rel="stylesheet" href="/matching.css">
+  <script src="/matching-replay.js" defer></script>
+</head>
+<body class="replay">
+  <a class="skip" href="#main">Skip to batch results</a>
+  <header class="masthead">
+    <div class="shell mast-content">
+      <a class="brand" href="/">KK <span>Workbench</span></a>
+      <nav aria-label="Workspace">
+        <a href="/cross">Three sources</a>
+        <a href="/matching">KK matching</a>
+        <a href="/matching/replay" aria-current="page">Results</a>
+      </nav>
+      <span class="environment">Practice</span>
+    </div>
+  </header>
+  <main class="shell inspection checks-view" id="main" tabindex="-1">
+    <div class="headline">
+      <div>
+        <h1>Three-source results</h1>
+        <p id="batch-label">Saved decisions for the sample applications</p>
+      </div>
+      <button id="refresh">Refresh</button>
+    </div>
+    <p id="notice" role="status">Loading results…</p>
+    <section class="panel" id="empty" hidden>
+      <h2>No results yet</h2>
+      <p>Process the sample applications to compare the identity card, family card and application for each applicant.</p>
+      <a href="/cross">Start a three-source comparison</a>
+    </section>
+    <div id="results" hidden>
+      <div class="scoreboard" id="summary" aria-label="Applications by status"></div>
+      <section class="panel replay-panel">
+        <div class="filters">
+          <h2>Applicant checks</h2>
+          <select id="filter" aria-label="Filter by decision">
+            <option value="">All decisions</option>
+          </select>
+        </div>
+        <p>Open an application by its reference to review the source values and decision history.</p>
+        <p class="method" id="count" role="status"></p>
+        <table>
+          <caption class="sr-only">Saved checks and review decisions</caption>
+          <thead>
+            <tr><th>Case</th><th>KK evidence</th><th>KTP vs KK</th><th>Application vs KK</th><th>Decision</th><th>Review notes</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </section>
+      <p class="method">Records are fictional. A matching birth date pattern does not confirm the printed NIK or the applicant’s identity.</p>
+    </div>
+  </main>
+</body>
+</html>

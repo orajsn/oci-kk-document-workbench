@@ -1,0 +1,14 @@
+{
+  "region": "ap-batam-1",
+  "scope_id": "local-practice",
+  "database": {
+    "id": "",
+    "user": "KK_RUNTIME",
+    "host": "",
+    "service_name": "",
+    "private_endpoint_verified": false,
+    "password_env": "KK_CLOUD_DB_PASSWORD",
+    "wallet_dir_env": "KK_CLOUD_DB_WALLET_DIR",
+    "wallet_password_env": "KK_CLOUD_DB_WALLET_PASSWORD"
+  }
+}

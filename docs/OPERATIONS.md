@@ -4,6 +4,8 @@ The API accepts images in Batam, Object Storage keeps the originals, and Oracle 
 
 Use this runbook for a private operator installation. The public source package does not provision the hosted pilot's participant login or HTTPS gateway. To run the two-card exercise without cloud resources, start with [First batch](DAY-ONE.md).
 
+For three-source practice against an approved test database, follow [Oracle practice](INSTALLATION.md#oracle-practice). Its launcher is separate from the cloud ingestion service.
+
 ## Prepare the VM and database
 
 Provision a private Linux VM with Python 3.11 and cgroup v2, private network access, an Autonomous Database, a versioned bucket, OCI Queue, an approved routing profile for the vision model, and an operator access path. If you use the [Terraform template](../infra/README.md), run `terraform init`, `terraform validate` and `terraform plan` in the receiving tenancy. Resource creation defaults to disabled. Review the plan before enabling billable resources.

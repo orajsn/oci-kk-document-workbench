@@ -1,69 +1,61 @@
 # KK Document Workbench
 
-A *Kartu Keluarga* (KK) is an Indonesian family card. One image can contain an entire household. KK Document Workbench turns a batch of these images into household records and member rows, keeping each person's name, birth date and national identification number (NIK) together.
+Review an Indonesian family card (*Kartu Keluarga*, or KK) alongside an identity card (KTP) and an application. The workbench finds the applicant's row, compares five fields and records which values the reviewer changed. The original document readings stay available.
 
-When the application cannot verify a NIK, the reviewer can open the relevant row, compare the printed digits with the original reading, and confirm, correct or mark the number unreadable. The original extraction remains available after a correction.
+**[Install and run](docs/INSTALLATION.md)** · **[Verify a handover](docs/HANDOVER.md)** · **[Deploy the private OCI workflow](docs/OPERATIONS.md)**
 
-**[Try the two-card browser demo](https://orajsn.github.io/oci-kk-document-workbench/field-review.html)** or **[download the two-card v0.4.4 package](https://github.com/orajsn/oci-kk-document-workbench/releases/tag/v0.4.4)**.
+## Try a review locally
 
-## Choose a way to try it
-
-| Experience | What you can do | Where the data goes |
-| --- | --- | --- |
-| Browser demo | Open one of two fictional cards, inspect a cropped NIK, save a decision and reopen it. No installation or account is required. | The decision stays in that browser. |
-| Local batch exercise | Upload two supplied PNGs in one batch, correct one member's NIK, restart the app and compare reread thresholds. | Python uses prerecorded readings and a local SQLite database. |
-| OCI deployment | Process approved images using OCR and OCI Generative AI, save the extraction in Oracle Database and route uncertain NIKs for review. | In the Batam pilot, originals and records are stored in Batam. Model inference runs outside Indonesia. |
-
-The public repository contains the portable application and fictional examples. The hosted pilot also has a separately managed HTTPS gateway and participant login. The implementation here includes the private operator interface accessed over an SSH tunnel.
-
-For the Oracle operator screens, follow [Review a batch](docs/REVIEW-A-BATCH.md) from the upload count to the printed member row and saved decision.
-
-## Run your first batch
-
-Use Python 3.11 or later. Run this command from the repository root.
+Use Python 3.11 or later. The local exercises use the standard library, a browser and fictional records. They make no cloud or model calls.
 
 ```sh
-python run_local.py --port 8876 --data-dir runtime/day-one --reference-dir demo/day-one/reader
+git clone https://github.com/orajsn/oci-kk-document-workbench.git
+cd oci-kk-document-workbench
+python run_local.py --port 8876 --data-dir runtime/practice --reference-dir demo/day-one/reader
 ```
 
-Open [the local workspace](http://127.0.0.1:8876), choose **Upload cards**, enter a batch reference and select **Recorded sample**. Pick `kartu-a.png` and `kartu-b.png` from `demo/day-one/` together. Each file gets its own job ID.
+Open [Verify applicants](http://127.0.0.1:8876/cross) and choose **Process sample applications**. Open **KK-05**. The date of birth on the application differs from both documents. View the sample KTP, select **Correct the application date of birth** and choose **Save correction**. Switch between **Before review** and **Saved result**, then reload the page. The saved decision should still show version 2.
 
-In card B, the last digit of the second member's NIK differs from the print. The [first-batch walkthrough](docs/DAY-ONE.md) shows how to correct it and prove that both readings survive a restart.
+Open **KK-11** next. The form agrees with the extracted data, but the printed date and the reading disagree. The workbench holds the application and keeps the prefill section closed.
 
-<a id="alur-di-oci-batam"></a>
+## Choose a workflow
 
-## How a card reaches Oracle Database
+| Start here | What to check | What is saved locally |
+| --- | --- | --- |
+| [Three sources](http://127.0.0.1:8876/cross) | Compare the KTP, KK and application. Correct a form date or record a follow-up. | Original comparison and a versioned decision |
+| [Results](http://127.0.0.1:8876/matching/replay) | Filter the current practice batch by outcome. | A read-only view of the same decisions |
+| [KK matching](http://127.0.0.1:8876/matching) | Check whether a NIK belongs to the right family member. | A separate history for each member |
+| [Batch upload](http://127.0.0.1:8876/) | [Upload two fictional cards](docs/DAY-ONE.md), inspect the printed row and reopen a correction. | Uploaded examples, extractions and review history |
+
+## How a decision is made
+
+1. **Find the applicant.** A unique name and NIK must identify the same member. The engine keeps leading zeros and checks printed row order.
+2. **Compare the sources.** The KTP supplies a name, NIK and birth date. The KK also supplies the family card number and relationship to the head of household. A missing or ambiguous field stays visible.
+3. **Check the evidence.** Matching text alone cannot clear contradictory image readings. A date encoded in a NIK can prompt a check. It cannot supply a replacement digit.
+4. **Record the outcome.** A reviewer can change the form date only when the two document readings and member evidence support it. The decision applies to the applicant. Other household members may still need review.
+
+If a save response is lost, choose **Check save status**. The browser reads the stored version and compares the request identifier. A matching value from another request does not prove that your request succeeded.
+
+## Deployment options
+
+The default server stores practice data in SQLite. The [Oracle practice option](docs/INSTALLATION.md#oracle-practice) stores three-source comparisons and reviewer events in a separate Oracle Database scope. It uses the same fictional cases.
+
+The [private OCI installation](docs/OPERATIONS.md) handles approved documents through a separate operator workflow. Its [review guide](docs/REVIEW-A-BATCH.md) covers uploads, evidence and stored results. The receiving team supplies its own accounts, private endpoints, storage, runtime configuration and approved processing destinations.
 
 ```mermaid
 flowchart LR
-    U[Operator browser] --> A[Python API on OCI Compute]
-    A -->|Store original| O[OCI Object Storage]
-    A -->|Record job| D[(Oracle Autonomous Database)]
-    A -->|Dispatcher sends job ID| Q[OCI Queue]
-    Q --> W[Extraction worker on Compute]
-    O -->|Read original| W
-    W -->|Image and OCR text| G[OCI Generative AI routing profile in Batam]
-    G --> M[Gemini 2.5 Pro]
-    W -->|Save household and members| D
-    D --> R[NIK review worker]
-    R -->|Reread flagged crops| G
-    R -->|Record cases| D
+  A[Operator] --> B[API on OCI Compute]
+  B --> C[Object Storage]
+  B --> D[(Oracle Database)]
+  D --> E[Dispatcher]
+  E --> F[OCI Queue]
+  F --> G[Extraction worker]
+  G --> C
+  G --> H[OCR and OCI Generative AI]
+  G --> D
+  D --> I[Member and NIK checks]
+  I --> J[Review]
+  J --> D
 ```
 
-The VM calls OCI services through the Python SDK using an IAM instance principal. The application connects to the private database endpoint with `python-oracledb` and a wallet for mutual TLS. Where configured, OCI Document Understanding supplies an additional NIK reading. A reviewer can inspect the image and the original result before recording a decision.
-
-## Find the right guide
-
-| If you need to… | Start here |
-| --- | --- |
-| Check a complete batch and reopen a correction | [First batch](docs/DAY-ONE.md) |
-| Install the private OCI services, monitor jobs or roll back | [Operations](docs/OPERATIONS.md) and [infrastructure template](infra/README.md) |
-| Verify the model result and review history in Oracle | [Engineering handover](docs/HANDOVER.md) |
-| Diagnose a wrong digit or a value assigned to the wrong member | [Field tuning](docs/TUNING.md) and [crop geometry](docs/GEOMETRY.md) |
-| See what changed in a release | [Changelog](CHANGELOG.md) |
-
-The web UI is in `web/`, the application and extraction adapters are in `kkpilot/`, and the post-save NIK checks are in `nik_router/`. Database schemas and acceptance queries are in `sql/`.
-
-To run the backend tests, use `python -m unittest discover -s tests -p "test_backend_*.py"`. For the full suite, install `requirements-test.txt` in a virtual environment, then run `python -m unittest discover -s tests`. Keep tenancy settings, wallets, real images, OCR diagnostics and Terraform state in your own environment.
-
-To check preview stability locally, run `node tests/viewer-browser.cjs` with Playwright Chromium installed. The test uses fictional practice files.
+The public exercises generate fictional records and sample images. They do not measure OCR accuracy, provision cloud infrastructure or include a hosted customer login. Review the [field tuning guide](docs/TUNING.md), [geometry checks](docs/GEOMETRY.md) and [change history](CHANGELOG.md) before changing a release rule.

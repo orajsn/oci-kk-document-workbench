@@ -68,8 +68,16 @@
     "ACCEPTED",
     "FAILED"
   ],
-  "local_runtime": "Python3.11+ standard-library server, SQLite WAL durable jobs, worker processes/threads; packaged optional image/OCI/Oracle dependencies. No dependency installs in current session. Local bind127.0.0.1 default; enforce host/origin/size/path checks and explicit auth for nonloopback or refuse.",
-  "adapter_contract": "Extractor.extract(image_path: Path, context: dict) -> dict payload. Context: job_id,case_id,sha256,attempt_id. Adapter interface in kkpilot/adapters/base.py owned by root. Default demo synthetic output clearly labelled; reference adapter is deliberate replay of locally reviewed records, never AI accuracy. Live OCI adapter disabled unless explicit configuration approvals; no calls automatically.",
-  "reference_data": "Private originals+reference drafts stay outside distributable package under work/kk-batam/samples/ImageKK. No PII in demo fixtures, logs, README or screenshots. Ref directory configured explicitly.",
-  "deadline": "Six-hour workstream began12Nov2026 00:36:53 Asia/Bangkok; targetcompletion by06:36:53. Complete earlier if all required work passes; never busywait."
+  "local_runtime": "Python 3.11+, loopback HTTP with host, origin and CSRF checks. Local jobs, pair review and three-source practice use separate SQLite databases.",
+  "adapter_contract": "Extractor.extract(image_path: Path, context: dict) -> dict. Keep document extraction separate from row binding, cross-document matching and review.",
+  "reference_data": "Generate fictional applicant records in memory. Keep all private scans, snapshots and credentials outside source control.",
+  "practice_api": {
+    "GET /api/cross": "Batch fingerprint, simulated sources, initial comparison and saved applicant decisions",
+    "POST /api/cross/process": "Create the built-in practice batch once. Requires batch and fingerprint.",
+    "POST /api/cross/{ref}/review": "Expected version, source fingerprint, action and request ID. A repeated identical request returns the existing decision.",
+    "GET /api/matching": "Two-source practice index",
+    "POST /api/matching/submit": "Submit a generated case by reference and request ID",
+    "GET /api/matching/{job}/export": "Read a submitted example and its review history",
+    "POST /api/matching/{job}/followup": "Record the next action without accepting the applicant"
+  }
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Compare the KTP, family card and application side by side. Display image support, field agreement and date consistency separately.
+- Verify row ownership before copying applicant fields. Preserve leading zeros, legacy registry formats, raw readings and unrelated household holds.
+- Review form corrections and follow-ups, then reopen both versions using SQLite or the optional Oracle practice adapter.
+- Check the stored receipt after a lost response. Prevent duplicate submissions across tabs and distinguish conflicts from access failures.
+- Add the [installation guide](docs/INSTALLATION.md), generated practice cases and desktop, mobile and recovery tests.
+
 ## 0.5.0 · 2026-11-25
 
 The batch shows saved cards and NIKs awaiting a decision separately. Reviewers can open the printed row directly, adjust zoom or contrast, and reopen the saved decision. Document filters stay with the selected batch after refresh. The document list keeps focus during background checks when its contents have not changed.
